@@ -49,7 +49,7 @@ The cycle is 12 hours by default, ordered A → B → C. The anchor means the lo
 
 ## Local development
 
-Install dependencies with npm install, then run npm start. The React app expects the API routes to run on Vercel; for local end-to-end testing, use the Vercel CLI (vercel dev) and set the environment variables locally. Keep the .env file untracked.
+The existing lockfile contains a legacy optional TypeScript peer version for react-scripts. The repository-level .npmrc enables legacy peer dependency resolution so clean installs remain reproducible. Install dependencies with npm ci, then run npm start. The React app expects the API routes to run on Vercel; for local end-to-end testing, use the Vercel CLI (vercel dev) and set the environment variables locally. Keep the .env file untracked.
 
 ## Data migration
 
