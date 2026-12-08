@@ -113,9 +113,11 @@ export default function AdminApp() {
     event.preventDefault();
     const draft = personDraft;
     if (!draft || !draft.name.trim() || !draft.phone.trim()) return;
+    const personId = draft.id || makeId();
     updateData(function (next) {
-      const exists = next.people.some(function (p) { return p.id === draft.id; });
-      const person = { id: draft.id || makeId(), name: draft.name.trim(), role: draft.role.trim(), phone: draft.phone.trim(), isActive: Boolean(draft.isActive), sortOrder: exists ? (next.people.find(function (p) { return p.id === draft.id; }).sortOrder || 0) : next.people.length };
+      const exists = next.people.some(function (p) { return p.id === personId; });
+      const previous = next.people.find(function (p) { return p.id === personId; });
+      const person = { id: personId, name: draft.name.trim(), role: draft.role.trim(), phone: draft.phone.trim(), isActive: Boolean(draft.isActive), sortOrder: exists ? (previous.sortOrder || 0) : next.people.length };
       if (exists) next.people = next.people.map(function (p) { return p.id === person.id ? person : p; });
       else next.people.push(person);
       next.memberships = next.memberships.filter(function (m) { return m.personId !== person.id; });
