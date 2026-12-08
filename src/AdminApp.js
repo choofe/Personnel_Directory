@@ -78,9 +78,10 @@ export default function AdminApp() {
     setMessage("");
     setError("");
   }
-console.log("SETTINGS BEFORE SAVE:", JSON.stringify(data.settings));
+
   async function saveAll() {
     if (!data) return;
+	console.log("SETTINGS BEFORE SAVE:", JSON.stringify(data.settings));
     setSaving(true);
     setError("");
     setMessage("");
