@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import "./admin.css";
 
-const emptyPerson = { id: "", name: "", role: "", phone: "", isActive: true, groupIds: [], shiftTeam: "" };
+const emptyPerson = { id: "", name: "", role: "", phone: "", isActive: true, groupIds: [], groupRoles: {}, shiftTeam: "" };
 const clone = function (value) { return JSON.parse(JSON.stringify(value)); };
 const makeId = function () {
   return "person-" + (window.crypto && window.crypto.randomUUID ? window.crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
@@ -104,9 +104,11 @@ export default function AdminApp() {
   }
 
   function openPerson(person) {
-    const memberships = data.memberships.filter(function (m) { return m.personId === person.id; }).map(function (m) { return m.groupId; });
+    const personMemberships = data.memberships.filter(function (m) { return m.personId === person.id; });
+    const memberships = personMemberships.map(function (m) { return m.groupId; });
+    const groupRoles = Object.fromEntries(personMemberships.map(function (m) { return [m.groupId, m.role === undefined ? person.role : m.role]; }));
     const shiftTeam = ["A", "B", "C"].find(function (team) { return data.shiftTeams[team].includes(person.id); }) || "";
-    setPersonDraft(Object.assign({}, person, { groupIds: memberships, shiftTeam: shiftTeam }));
+    setPersonDraft(Object.assign({}, person, { groupIds: memberships, groupRoles: groupRoles, shiftTeam: shiftTeam }));
   }
 
   function savePerson(event) {
@@ -123,7 +125,7 @@ export default function AdminApp() {
       next.memberships = next.memberships.filter(function (m) { return m.personId !== person.id; });
       draft.groupIds.forEach(function (groupId) {
         const currentCount = next.memberships.filter(function (m) { return m.groupId === groupId; }).length;
-        next.memberships.push({ groupId: groupId, personId: person.id, sortOrder: currentCount });
+        next.memberships.push({ groupId: groupId, personId: person.id, role: Object.prototype.hasOwnProperty.call(draft.groupRoles, groupId) ? draft.groupRoles[groupId] : draft.role, sortOrder: currentCount });
       });
       ["A", "B", "C"].forEach(function (team) {
         next.shiftTeams[team] = next.shiftTeams[team].filter(function (id) { return id !== person.id; });
@@ -210,7 +212,7 @@ export default function AdminApp() {
             <div className="admin-filters"><input placeholder="جست‌وجوی نام، سمت یا تلفن" value={query} onChange={function (e) { setQuery(e.target.value); }} /><label><input type="checkbox" checked={showInactive} onChange={function (e) { setShowInactive(e.target.checked); }} /> نمایش افراد غیرفعال</label></div>
             <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>نام</th><th>سمت / کد</th><th>تلفن</th><th>گروه‌ها</th><th>تیم شیفت</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>
               {people.map(function (person) {
-                const groupNames = data.memberships.filter(function (m) { return m.personId === person.id; }).map(function (m) { const g = data.groups.find(function (x) { return x.id === m.groupId; }); return g ? g.name : ""; }).filter(Boolean).join("، ");
+                const groupNames = data.memberships.filter(function (m) { return m.personId === person.id; }).map(function (m) { const g = data.groups.find(function (x) { return x.id === m.groupId; }); return g ? g.name + (m.role ? " (" + m.role + ")" : "") : ""; }).filter(Boolean).join("، ");
                 const team = ["A", "B", "C"].find(function (t) { return data.shiftTeams[t].includes(person.id); }) || "—";
                 return <tr key={person.id}><td>{person.name}</td><td>{person.role}</td><td dir="ltr">{person.phone}</td><td>{groupNames || "—"}</td><td>{team}</td><td><span className={person.isActive === false ? "status-off" : "status-on"}>{person.isActive === false ? "غیرفعال" : "فعال"}</span></td><td><button className="table-action" onClick={function () { openPerson(person); }}>ویرایش</button><button className="table-action" onClick={function () { toggleActive(person); }}>{person.isActive === false ? "فعال‌سازی" : "غیرفعال‌سازی"}</button></td></tr>;
               })}
@@ -242,8 +244,9 @@ export default function AdminApp() {
       {personDraft && <div className="admin-modal-backdrop"><form className="admin-modal" onSubmit={savePerson}>
         <div className="modal-title"><h2>{personDraft.id ? "ویرایش اطلاعات فرد" : "افزودن فرد جدید"}</h2><button type="button" onClick={function () { setPersonDraft(null); }}>×</button></div>
         <label>نام و نام خانوادگی<input required value={personDraft.name} onChange={function (e) { setPersonDraft(Object.assign({}, personDraft, { name: e.target.value })); }} /></label>
-        <div className="modal-fields"><label>سمت / کد پرسنلی<input value={personDraft.role} onChange={function (e) { setPersonDraft(Object.assign({}, personDraft, { role: e.target.value })); }} /></label><label>شماره تماس<input required dir="ltr" value={personDraft.phone} onChange={function (e) { setPersonDraft(Object.assign({}, personDraft, { phone: e.target.value })); }} /></label></div>
+        <div className="modal-fields"><label>عنوان پیش‌فرض / کد پرسنلی<input value={personDraft.role} onChange={function (e) { setPersonDraft(Object.assign({}, personDraft, { role: e.target.value })); }} /></label><label>شماره تماس<input required dir="ltr" value={personDraft.phone} onChange={function (e) { setPersonDraft(Object.assign({}, personDraft, { phone: e.target.value })); }} /></label></div>
         <label>عضویت در گروه‌ها</label><div className="group-checkboxes">{data.groups.map(function (group) { return <label key={group.id}><input type="checkbox" checked={personDraft.groupIds.includes(group.id)} onChange={function (e) { const next = e.target.checked ? personDraft.groupIds.concat([group.id]) : personDraft.groupIds.filter(function (id) { return id !== group.id; }); setPersonDraft(Object.assign({}, personDraft, { groupIds: next })); }} />{group.name}</label>; })}</div>
+        <div className="group-role-fields">{data.groups.filter(function (group) { return personDraft.groupIds.includes(group.id); }).map(function (group) { return <label key={group.id}>عنوان در {group.name}<input value={Object.prototype.hasOwnProperty.call(personDraft.groupRoles, group.id) ? personDraft.groupRoles[group.id] : personDraft.role} onChange={function (e) { setPersonDraft(Object.assign({}, personDraft, { groupRoles: Object.assign({}, personDraft.groupRoles, { [group.id]: e.target.value }) })); }} /></label>; })}</div>
         <label>تیم شیفت<select value={personDraft.shiftTeam} onChange={function (e) { setPersonDraft(Object.assign({}, personDraft, { shiftTeam: e.target.value })); }}><option value="">بدون تیم شیفت</option><option value="A">تیم A</option><option value="B">تیم B</option><option value="C">تیم C</option></select></label>
         <label className="active-checkbox"><input type="checkbox" checked={personDraft.isActive} onChange={function (e) { setPersonDraft(Object.assign({}, personDraft, { isActive: e.target.checked })); }} /> فرد فعال است</label>
         <div className="modal-buttons"><button type="button" className="admin-secondary" onClick={function () { setPersonDraft(null); }}>انصراف</button><button type="submit" className="admin-primary">ثبت در تغییرات</button></div>

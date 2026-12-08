@@ -45,7 +45,7 @@ export default function PersonnelList() {
       {data.groups.map(function (group) {
         const members = data.memberships.filter(function (membership) { return membership.groupId === group.id; })
           .sort(function (a, b) { return a.sortOrder - b.sortOrder; })
-          .map(function (membership) { return peopleById.get(membership.personId); }).filter(Boolean);
+          .map(function (membership) { const person = peopleById.get(membership.personId); return person ? Object.assign({}, person, { role: membership.role === undefined ? person.role : membership.role }) : null; }).filter(Boolean);
         return (
           <section className="public-group" key={group.id}>
             <button className="public-group-title" onClick={function () { setOpenGroups(function (prev) { return { ...prev, [group.id]: !prev[group.id] }; }); }}>

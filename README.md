@@ -53,4 +53,4 @@ The existing lockfile contains a legacy optional TypeScript peer version for rea
 
 ## Data migration
 
-The initial migration preserves the current active directory, group memberships, and A/B/C team assignments. It creates stable IDs for people and groups. Commented-out historical entries in the old component were not treated as active personnel. The initial dataset has 9 groups, 45 unique people, and 47 group memberships.
+The initial migration preserves the current active directory, group memberships, and A/B/C team assignments. It creates stable IDs for people and groups and preserves role/title values on each group membership (including the one person whose displayed role differs between groups). Commented-out historical entries in the old component were not treated as active personnel. The initial dataset has 9 groups, 45 unique people, and 47 group memberships.
