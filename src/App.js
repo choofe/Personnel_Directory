@@ -1,7 +1,8 @@
+import React from "react";
 import PersonnelList from "./PersonnelList";
+import AdminApp from "./AdminApp";
 
-function App() {
-  return <PersonnelList />;
+export default function App() {
+  const isAdmin = window.location.pathname.startsWith("/admin");
+  return isAdmin ? <AdminApp /> : <PersonnelList />;
 }
-
-export default App;

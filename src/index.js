@@ -1,12 +1,5 @@
 import React from "react";
 import ReactDOM from "react-dom";
-import PersonnelList from "./PersonnelList";
+import App from "./App";
 import "./index.css";
-
-
-ReactDOM.render(
-  <React.StrictMode>
-    <PersonnelList />
-  </React.StrictMode>,
-  document.getElementById("root")
-);
+ReactDOM.render(<React.StrictMode><App /></React.StrictMode>, document.getElementById("root"));

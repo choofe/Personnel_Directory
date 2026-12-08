@@ -1,3 +1,35 @@
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+* { box-sizing: border-box; }
+body { margin: 0; background: #f4f6fa; color: #17243b; font-family: Vazirmatn, Tahoma, sans-serif; }
+button, input, select { font: inherit; }
+.public-shell { max-width: 900px; margin: 0 auto; padding: 28px 18px 50px; min-height: 100vh; }
+.public-header { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:24px; }
+.public-header h1 { font-size:22px; margin:0 0 5px; }
+.public-header p { color:#7e899b; font-size:12px; margin:0; }
+.admin-link { color:#2868df; text-decoration:none; font-size:12px; border:1px solid #dce5f4; border-radius:8px; padding:8px 12px; white-space:nowrap; }
+.public-group { margin:0 0 12px; }
+.public-group-title { width:100%; display:flex; justify-content:space-between; border:0; border-radius:10px; padding:13px 17px; background:#dce8fa; color:#203b67; font-weight:700; cursor:pointer; }
+.public-group-body { margin-top:7px; padding:10px 14px; background:#fff; border-radius:10px; box-shadow:0 3px 12px #24385b08; }
+.current-shift { font-size:12px; color:#68778d; padding:6px 8px 12px; }
+.current-shift strong { color:#225da9; }
+.public-person { display:flex; align-items:center; gap:12px; padding:11px 8px; border-bottom:1px solid #edf0f4; font-size:13px; }
+.public-person:last-child { border-bottom:0; }
+.public-person.on-shift { background:#e2f5e9; border-radius:7px; font-weight:700; }
+.person-phone { width:145px; color:#2766c6; direction:ltr; text-align:left; white-space:nowrap; }
+.person-role { flex:1; text-align:center; color:#6f7c8f; font-size:11px; }
+.person-name { width:34%; text-align:right; }
+.public-footer { text-align:center; color:#a0a9b5; font-size:10px; padding:25px; }
+.error,.inline-warning { color:#a23a36; background:#fff0ef; border-radius:8px; padding:12px; font-size:12px; }
+.public-shell button:not(.public-group-title) { border:0; border-radius:8px; background:#2868df; color:#fff; padding:9px 14px; cursor:pointer; }
+@media(max-width:600px) {
+  .public-shell { padding:18px 10px 35px; }
+  .public-header h1 { font-size:17px; }
+  .public-person { gap:7px; font-size:11px; padding:10px 4px; }
+  .person-phone { width:112px; font-size:10px; }
+  .person-role { font-size:9px; }
+  .person-name { width:38%; }
+}
