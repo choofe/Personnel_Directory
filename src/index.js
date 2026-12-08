@@ -1,12 +1,11 @@
 import React from "react";
 import ReactDOM from "react-dom";
-import PersonnelList from "./PersonnelList";
+import AdminDashboard from "./AdminDashboard";
 import "./index.css";
-
 
 ReactDOM.render(
   <React.StrictMode>
-    <PersonnelList />
+    <AdminDashboard />
   </React.StrictMode>,
   document.getElementById("root")
 );
